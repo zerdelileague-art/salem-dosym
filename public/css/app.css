@@ -63,7 +63,7 @@ body.projector .topbar{display:none}
 .hello .w{display:inline-block;white-space:nowrap;margin:0 .04em}
 .hello .l{display:inline-block;opacity:0;transform:translateY(.6em) scale(.4);animation:pop .7s cubic-bezier(.34,1.7,.5,1) forwards}
 @keyframes pop{to{opacity:1;transform:none}}
-.kitty{width:min(72vw,36vh,340px);aspect-ratio:300/320;opacity:0;transform:translateY(24px) scale(.9);animation:appear .9s cubic-bezier(.34,1.45,.5,1) 1.05s forwards}
+.kitty{width:min(64vw,25vh,270px);aspect-ratio:700/1066;opacity:0;transform:translateY(24px) scale(.9);animation:appear .9s cubic-bezier(.34,1.45,.5,1) 1.05s forwards}
 .kitty svg{width:100%;height:100%;display:block;overflow:visible}
 @keyframes appear{to{opacity:1;transform:none}}
 
@@ -71,14 +71,14 @@ body.projector .topbar{display:none}
 .kitty .part{transform-box:view-box}
 .k-body{transform-origin:150px 298px;animation:breathe 3.2s ease-in-out infinite alternate}
 .k-head{transform-origin:150px 196px;animation:tilt 5s ease-in-out infinite alternate}
-.k-arm{transform-origin:190px 212px;animation:wave 2.6s ease-in-out infinite}
+.k-arm{transform-origin:220px 500px;animation:wave 2.6s ease-in-out infinite}
 .k-tail{transform-origin:200px 282px;animation:tail 3s ease-in-out infinite alternate}
 .k-ear-l{transform-origin:110px 82px;animation:earL 5.5s ease-in-out infinite}
 .k-ear-r{transform-origin:190px 82px;animation:earR 5.5s ease-in-out 2.4s infinite}
 .k-eye{transform-box:fill-box;transform-origin:center;animation:blink 4.4s ease-in-out infinite}
 @keyframes breathe{from{transform:scale(1,1)}to{transform:scale(1.015,1.025)}}
 @keyframes tilt{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-@keyframes wave{0%{transform:rotate(28deg)}14%{transform:rotate(58deg)}28%{transform:rotate(24deg)}42%{transform:rotate(56deg)}56%{transform:rotate(28deg)}100%{transform:rotate(28deg)}}
+@keyframes wave{0%{transform:rotate(0deg)}14%{transform:rotate(30deg)}28%{transform:rotate(4deg)}42%{transform:rotate(28deg)}56%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
 @keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
 @keyframes earL{0%,68%,80%,100%{transform:rotate(0)}71%{transform:rotate(-12deg)}74%{transform:rotate(2deg)}77%{transform:rotate(-7deg)}}
 @keyframes earR{0%,68%,80%,100%{transform:rotate(0)}71%{transform:rotate(12deg)}74%{transform:rotate(-2deg)}77%{transform:rotate(7deg)}}
@@ -124,6 +124,7 @@ select.field{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 /* комната ожидания */
 .lobby-cat{width:min(56vw,30vh,260px);aspect-ratio:300/320;position:relative}
 .lobby-cat svg{width:100%;height:100%;overflow:visible}
+.kitty.lobby-cat{width:min(44vw,21vh,180px);aspect-ratio:700/1066}
 .bubble{position:relative;background:#fff;border-radius:24px;padding:12px 22px;font-size:clamp(24px,5vw,34px);font-weight:900;color:var(--ink2);box-shadow:var(--shadow);animation:bob 2.4s ease-in-out infinite}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -350,7 +351,7 @@ body.projector .race.compact .runner{width:44px;height:44px;left:calc(var(--p,0)
   .welcome{display:grid;grid-template-columns:auto minmax(0,430px);grid-template-areas:"cat hello" "cat form" "cat link";justify-content:center;align-items:center;column-gap:4vw;padding-top:56px}
   .welcome.is-active{display:grid}
   .hello{grid-area:hello;font-size:clamp(28px,6vw,52px)}
-  .kitty{grid-area:cat;width:min(36vw,72vh)}
+  .kitty{grid-area:cat;width:min(30vw,50vh)}
   .join{grid-area:form}
   .teacher-link{grid-area:link}
 }

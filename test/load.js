@@ -94,7 +94,7 @@ const call = (s, ev, d) => new Promise(r => s.emit(ev, d, r));
     if (i % 3 === 1) {
       const r = await call(k.s, 'player:answer', { qIndex: v.me.qIndex, answer: v.question.type === 'choice' ? [v.question.options[0].id] : '999' });
       if (r.ok !== false) console.error('expected wrong', r);
-      await sleep(1300);
+      v = r.view;
     }
     while (!v.me.finished) {
       await sleep(50 + Math.random() * 400);
@@ -102,12 +102,13 @@ const call = (s, ev, d) => new Promise(r => s.emit(ev, d, r));
       const r = await call(k.s, 'player:answer', { qIndex: v.me.qIndex, answer: answers(v) });
       lat.push(Date.now() - a);
       if (r.error) { console.error('answer err', r.error); await sleep(300); }
+      else if (!r.ok) console.error('unexpected wrong');
       v = r.view;
     }
     k.final = v;
   }));
   lat.sort((a, b) => a - b);
-  assert(kids.every(k => k.final.me.finished && k.final.me.solved === 4 && k.final.me.score === 550), 'все дошли до финиша, у всех 550 баллов');
+  assert(kids.every((k, i) => k.final.me.finished && k.final.me.solved === (i % 3 === 1 ? 3 : 4) && k.final.me.score === (i % 3 === 1 ? 450 : 550)), 'все дошли до финиша; после ошибки задание не засчитано и повторить его нельзя');
   console.log(`     задержка ответа: медиана ${lat[lat.length >> 1]} мс, 95% ${lat[Math.floor(lat.length * .95)]} мс, макс ${lat.at(-1)} мс (${lat.length} ответов)`);
   await sleep(600);
   const minRaces = Math.min(...kids.map(k => k.races()));

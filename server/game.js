@@ -7,7 +7,6 @@ const { checkAnswer, publicQuestion, describeAnswer } = require('./quiz');
 
 const ANIMALS = ['cat', 'bunny', 'bear', 'fox', 'panda'];
 const MAX_PLAYERS = 300;
-const WRONG_COOLDOWN_MS = 1200;
 const MAX_ATTEMPTS = 400;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -33,7 +32,7 @@ class Game {
       code: this.code, teacherId: this.teacherId, title: this.title, questions: this.questions,
       createdAt: this.createdAt, status: this.status, startedAt: this.startedAt, pausedAt: this.pausedAt,
       pausedTotal: this.pausedTotal, endedAt: this.endedAt, results: this.results, joinCount: this.joinCount,
-      players: [...this.players.values()].map(({ connected, lastWrongAt, ...p }) => p)
+      players: [...this.players.values()].map(({ connected, ...p }) => p)
     };
   }
 
@@ -144,29 +143,26 @@ class Game {
 
   finished(p) { return p.qIndex >= this.total; }
 
-  // Ответ ученика. Повторное начисление невозможно: засчитывается только текущее задание.
+  // Ответ ученика: одна попытка на задание, после любого ответа — следующее задание.
+  // Повторное начисление невозможно: засчитывается только текущее задание.
   answer(p, qIndex, answer, now = Date.now()) {
     if (this.status !== 'running') return { error: this.status === 'paused' ? 'paused' : 'not_running' };
     if (this.finished(p)) return { error: 'finished' };
     if (qIndex !== p.qIndex) return { error: 'stale', qIndex: p.qIndex };
-    if (p.lastWrongAt && now - p.lastWrongAt < WRONG_COOLDOWN_MS) return { error: 'cooldown' };
     const q = this.questions[p.qIndex];
     const ok = checkAnswer(q, answer);
     const t = this.gameMs(now);
     if (p.attempts.length < MAX_ATTEMPTS) p.attempts.push({ q: p.qIndex, a: describeAnswer(q, answer), ok, t });
-    if (!ok) {
-      p.wrong++;
-      p.lastWrongAt = now;
-      return { ok: false };
-    }
-    p.correct++;
-    p.solved++;
-    p.score += q.points;
-    p.lastCorrectMs = t;
+    if (ok) {
+      p.correct++;
+      p.solved++;
+      p.score += q.points;
+      p.lastCorrectMs = t;
+    } else p.wrong++;
     p.qIndex++;
     if (this.finished(p)) { p.finishMs = t; p.qDeadline = null; }
     else this.armQuestion(p, now);
-    return { ok: true, finished: this.finished(p) };
+    return { ok, finished: this.finished(p) };
   }
 
   // Истёкший таймер: задание не засчитано, персонаж стоит на месте, следующее задание

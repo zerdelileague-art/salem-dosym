@@ -249,26 +249,21 @@ async function send(answer, btn) {
   card.querySelectorAll('button,input').forEach(el => { el.disabled = true; });
   S.justAnswered = true;
   const r = await emit('player:answer', { qIndex: v.question.index, answer });
-  if (r.ok) {
-    const goods = t('good');
-    flash(goods[Math.floor(Math.random() * goods.length)], 'good');
-    confetti(60, { x: .5, y: .45 });
-    setTimeout(() => { applyView(r.view); S.justAnswered = false; }, 650);
+  // Одна попытка: и после верного, и после неверного ответа переходим дальше
+  if (typeof r.ok === 'boolean') {
+    if (r.ok) {
+      const goods = t('good');
+      flash(goods[Math.floor(Math.random() * goods.length)], 'good');
+      confetti(60, { x: .5, y: .45 });
+    } else {
+      flash(t('wrong'), 'bad');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      if (btn) btn.classList.add('bad');
+    }
+    setTimeout(() => { applyView(r.view); S.justAnswered = false; }, r.ok ? 650 : 1000);
     return;
   }
   S.justAnswered = false;
-  if (r.ok === false) {
-    flash(t('wrong'), 'bad');
-    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-    if (btn) btn.classList.add('bad');
-    setTimeout(() => {
-      S.busy = false;
-      card.querySelectorAll('button,input').forEach(el => { if (!el.classList.contains('bad')) el.disabled = false; });
-      $$('#opts .opt.sel').forEach(b => b.classList.remove('sel'));
-      const inp = $('#ans'); if (inp) { inp.select(); }
-    }, 1250);
-    return;
-  }
   S.busy = false;
   card.querySelectorAll('button,input').forEach(el => { if (!el.classList.contains('bad')) el.disabled = false; });
   if (r.view) applyView(r.view);

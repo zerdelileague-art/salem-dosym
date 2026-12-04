@@ -129,12 +129,9 @@ async def main():
         await A.wait_for_timeout(1300)
         await shot(A, '05-question-phone')
 
-        # A: ошибка, затем верно
+        # A: ошибка → сразу следующее задание, второй попытки нет
         await A.click('#opts .opt >> nth=0')
         await expect(A.locator('#opts .opt.bad')).to_have_count(1)
-        await expect(A.locator('#qnum')).to_have_text('Тапсырма 1 / 5')
-        await A.wait_for_timeout(1400)
-        await A.click('#opts .opt >> nth=1')
         await expect(A.locator('#qnum')).to_have_text('Тапсырма 2 / 5')
         await A.fill('#ans', '8'); await A.click('#ansForm button[type=submit]')
         await expect(A.locator('#qnum')).to_have_text('Тапсырма 3 / 5')

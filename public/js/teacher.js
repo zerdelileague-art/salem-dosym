@@ -71,6 +71,7 @@ async function drawDashboard() {
   rerender = drawDashboard;
   stage().innerHTML = `<div class="panel">
     <div class="phead"><h1>${esc(t('cabinet'))}</h1><div class="row"><span class="who"></span><button class="btn small" id="logout">${esc(t('logout'))}</button></div></div>
+    <section class="card" id="tplBox" style="display:grid;gap:10px" hidden></section>
     <section class="card" style="display:grid;gap:14px">
       <div class="row" style="justify-content:space-between"><h2 class="h2" style="font-size:28px">${esc(t('myQuizzes'))}</h2>
         <button class="btn primary" id="newQuiz">＋ ${esc(t('newQuiz'))}</button></div>
@@ -85,7 +86,23 @@ async function drawDashboard() {
   $('#logout').onclick = async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); me = null; drawAuth(); };
   $('#newQuiz').onclick = () => nav('/teacher/quiz/new');
 
-  const [quizzes, games] = await Promise.all([api('/api/quizzes').catch(() => []), api('/api/games').catch(() => [])]);
+  const [quizzes, games, templates] = await Promise.all([api('/api/quizzes').catch(() => []), api('/api/games').catch(() => []), api('/api/templates').catch(() => [])]);
+  // Готовые наборы: показываем только те, которых у учителя ещё нет
+  const fresh = templates.filter(tp => !quizzes.some(q => q.title === tp.title));
+  const tbox = $('#tplBox');
+  if (tbox && fresh.length) {
+    tbox.hidden = false;
+    tbox.innerHTML = `<h2 class="h2" style="font-size:28px">${esc(t('templates'))}</h2>` + fresh.map(tp => `<div class="row" style="justify-content:space-between">
+      <div><b>${esc(tp.title)}</b><div class="muted">${esc(t('qCount', { n: tp.count }))}</div></div>
+      <button class="btn primary" data-tpl="${esc(tp.key)}">＋ ${esc(t('addTemplate'))}</button></div>`).join('');
+    tbox.onclick = async e => {
+      const b = e.target.closest('[data-tpl]');
+      if (!b) return;
+      b.disabled = true;
+      try { await api('/api/templates/' + b.dataset.tpl, { method: 'POST' }); drawDashboard(); }
+      catch (err) { b.disabled = false; toast(t('err.server')); }
+    };
+  }
   const qbox = $('#quizzes');
   if (!qbox) return;
   qbox.innerHTML = quizzes.length ? quizzes.map(q => `<div class="card qz" data-id="${esc(q.id)}" style="box-shadow:none;border:2px solid var(--line)">

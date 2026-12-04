@@ -11,6 +11,8 @@ const { makeAuth, id } = require('./auth');
 const { sanitizeQuiz } = require('./quiz');
 const { GameManager, ANIMALS } = require('./game');
 const { resultsWorkbook } = require('./excel');
+// base64 — чтобы ответы тестов не читались прямо с GitHub (репозиторий открытый)
+const TEMPLATES = JSON.parse(Buffer.from(require('fs').readFileSync(path.join(__dirname, 'templates.b64'), 'utf8'), 'base64').toString('utf8'));
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = path.join(__dirname, '..');
@@ -90,6 +92,18 @@ async function main() {
   app.get('/api/bank', T, wrap(async (req, res) => {
     const rows = await db.all('SELECT id, title, data FROM quizzes WHERE teacher_id = ? ORDER BY updated_at DESC', [req.teacher.id]);
     res.json(rows.map(r => ({ id: r.id, title: r.title, questions: JSON.parse(r.data).questions })));
+  }));
+
+  // Готовые наборы: учитель добавляет копию к себе одной кнопкой
+  app.get('/api/templates', T, (req, res) => res.json(Object.entries(TEMPLATES).map(([key, v]) => ({ key, title: v.title, count: v.questions.length }))));
+  app.post('/api/templates/:key', T, wrap(async (req, res) => {
+    if (!Object.hasOwn(TEMPLATES, req.params.key)) return res.status(404).json({ error: 'not_found' });
+    const s = sanitizeQuiz(TEMPLATES[req.params.key]);
+    if (s.error) return res.status(400).json(s);
+    const qid = id(8);
+    await db.run('INSERT INTO quizzes (id, teacher_id, title, data, updated_at) VALUES (?, ?, ?, ?, ?)',
+      [qid, req.teacher.id, s.quiz.title, JSON.stringify({ questions: s.quiz.questions }), Date.now()]);
+    res.json({ id: qid });
   }));
 
   // ---------- изображения ----------

@@ -175,7 +175,8 @@ async function main() {
 
   // ---------- сайт ----------
   app.use('/vendor/katex', express.static(path.join(ROOT, 'node_modules', 'katex', 'dist'), { maxAge: '30d' }));
-  app.use(express.static(path.join(ROOT, 'public'), { maxAge: '1h' }));
+  // no-cache: браузер каждый раз сверяет файл с сервером (ETag), поэтому обновления видны сразу
+  app.use(express.static(path.join(ROOT, 'public'), { setHeaders: res => res.setHeader('Cache-Control', 'no-cache') }));
   const page = (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html'));
   app.get(['/', '/join/:code', '/play/:code', '/teacher', '/teacher/*rest'], page);
 
